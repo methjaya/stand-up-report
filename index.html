@@ -80,7 +80,7 @@
                     <div class="drop-target-zone" id="dnd-onsite" ondragover="allowDropZone(event)" ondragleave="leaveDropZone(event)" ondrop="handleDropZone(event)"></div>
                 </div>
                 <div class="category-box">
-                    <h4>Has not arrived at the office yet - (Pending Arrival) -&gt;</h4>
+                    <h4>🔴 Has not arrived at the office yet - (Pending Arrival) -&gt;</h4>
                     <div class="drop-target-zone" id="dnd-pending" ondragover="allowDropZone(event)" ondragleave="leaveDropZone(event)" ondrop="handleDropZone(event)"></div>
                 </div>
             </div>
@@ -431,7 +431,7 @@
             `Informed On Leave Individuals ->\n\n${parseDndSection('dnd-leave')}\n` +
             `Informed Work From Home (WFH) ->\n\n${parseDndSection('dnd-wfh')}\n` +
             `On-Site ->\n\n${parseDndSection('dnd-onsite')}\n` +
-            `Has not arrived at the office yet - (Pending Arrival) ->\n\n${parseDndSection('dnd-pending')}`;
+            `🔴 Has not arrived at the office yet - (Pending Arrival) ->\n\n${parseDndSection('dnd-pending')}`;
     }
     function updateWaPreview() {
         const previewEl = document.getElementById('wa-preview-text');
