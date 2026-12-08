@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>- Sahansa — PM Suite</title>
+    <title>Sahansa | PM Suite</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%230071e3'/><path d='M13 3L5 14h6l-1 7 9-11h-6l1-7z' fill='%23ffffff'/></svg>">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -594,6 +594,56 @@
         .update-box[data-status="Absent"] .status-badge {
             background: var(--apple-red-soft);
             color: var(--apple-red);
+        }
+
+        /* Quick Copy & Insert Status Templates */
+        .template-pill-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .tpl-chip {
+            border: var(--card-rim);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: transform 0.14s ease, color 0.14s ease, background 0.14s ease;
+        }
+
+        .tpl-chip:hover {
+            color: var(--apple-blue);
+            transform: translateY(-1px);
+        }
+
+        .tpl-chip:active {
+            transform: scale(0.95);
+        }
+
+        .global-tpl-strip {
+            background: var(--bg-subtle);
+            border: var(--card-rim);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-inset);
+        }
+
+        .global-tpl-header {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
         /* ==========================================================================
@@ -1215,6 +1265,17 @@
 
                     <div class="field-block" style="margin-top: 24px;">
                         <label class="field-label">Member Updates</label>
+                        <div class="global-tpl-strip">
+                            <div class="global-tpl-header">
+                                <span>Quick Copy Templates (Tap to copy to clipboard)</span>
+                            </div>
+                            <div class="template-pill-bar" style="margin-bottom: 0;">
+                                <button type="button" class="tpl-chip" onclick="copyTemplateTag(&quot;[Didn't attend stand-up]&quot;)">[Didn't attend stand-up]</button>
+                                <button type="button" class="tpl-chip" onclick="copyTemplateTag('[WFH]')">[WFH]</button>
+                                <button type="button" class="tpl-chip" onclick="copyTemplateTag('[Leave]')">[Leave]</button>
+                                <button type="button" class="tpl-chip" onclick="copyTemplateTag('[Half-Day Leave]')">[Half-Day Leave]</button>
+                            </div>
+                        </div>
                         <div id="updatesList"></div>
                     </div>
 
@@ -1617,10 +1678,42 @@
                             <span class="update-box-name">${member}</span>
                             <span class="status-badge" id="pill_${memberId}">On-Site</span>
                         </div>
+                        <div class="template-pill-bar">
+                            <button type="button" class="tpl-chip" onclick="applyMemberTemplate('${memberId}', &quot;[Didn't attend stand-up]&quot;)">+ Didn't attend</button>
+                            <button type="button" class="tpl-chip" onclick="applyMemberTemplate('${memberId}', '[WFH]')">+ WFH</button>
+                            <button type="button" class="tpl-chip" onclick="applyMemberTemplate('${memberId}', '[Leave]')">+ Leave</button>
+                            <button type="button" class="tpl-chip" onclick="applyMemberTemplate('${memberId}', '[Half-Day Leave]')">+ Half-Day</button>
+                        </div>
                         <textarea id="update_${memberId}" placeholder="Daily update for ${member}..." oninput="saveDraft()"></textarea>
                     </div>
                 `;
             });
+        }
+
+        function copyTemplateTag(tagText) {
+            const textarea = document.createElement('textarea');
+            textarea.value = tagText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast(`Copied ${tagText}`);
+        }
+
+        function applyMemberTemplate(memberId, tagText) {
+            const textarea = document.getElementById(`update_${memberId}`);
+            if (!textarea) return;
+
+            const current = textarea.value.trim();
+            if (!current) {
+                textarea.value = `${tagText} `;
+            } else if (!current.includes(tagText)) {
+                textarea.value = `${tagText} ${current}`;
+            }
+
+            copyTemplateTag(tagText);
+            textarea.focus();
+            saveDraft();
         }
 
         function updateMemberCardStatus(member) {
