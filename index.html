@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Sahansa - PM Suite</title>
+    <title>Sahansa — PM Suite</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%230071e3'/><path d='M13 3L5 14h6l-1 7 9-11h-6l1-7z' fill='%23ffffff'/></svg>">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1271,6 +1271,7 @@
                             </div>
                             <div class="template-pill-bar" style="margin-bottom: 0;">
                                 <button type="button" class="tpl-chip" onclick="copyTemplateTag(&quot;[Didn't attend stand-up]&quot;)">[Didn't attend stand-up]</button>
+                                <button type="button" class="tpl-chip" onclick="copyTemplateTag('[Informed Late Check-in]')">[Informed Late Check-in]</button>
                                 <button type="button" class="tpl-chip" onclick="copyTemplateTag('[WFH]')">[WFH]</button>
                                 <button type="button" class="tpl-chip" onclick="copyTemplateTag('[Leave]')">[Leave]</button>
                                 <button type="button" class="tpl-chip" onclick="copyTemplateTag('[Half-Day Leave]')">[Half-Day Leave]</button>
@@ -1312,6 +1313,18 @@
                         <div class="add-person-row">
                             <input type="text" id="customMemberInput" placeholder="Add person...">
                             <button type="button" class="btn-add-pill" onclick="addCustomDndMember()">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="global-tpl-strip" style="margin-bottom: 12px;">
+                        <div class="global-tpl-header">
+                            <span>Quick Copy Remarks</span>
+                        </div>
+                        <div class="template-pill-bar" style="margin-bottom: 0;">
+                            <button type="button" class="tpl-chip" onclick="copyTemplateTag('[Informed Late Check-in]')">[Informed Late Check-in]</button>
+                            <button type="button" class="tpl-chip" onclick="copyTemplateTag('[WFH]')">[WFH]</button>
+                            <button type="button" class="tpl-chip" onclick="copyTemplateTag('[Leave]')">[Leave]</button>
+                            <button type="button" class="tpl-chip" onclick="copyTemplateTag('[Half-Day Leave]')">[Half-Day Leave]</button>
                         </div>
                     </div>
 
@@ -1680,6 +1693,7 @@
                         </div>
                         <div class="template-pill-bar">
                             <button type="button" class="tpl-chip" onclick="applyMemberTemplate('${memberId}', &quot;[Didn't attend stand-up]&quot;)">+ Didn't attend</button>
+                            <button type="button" class="tpl-chip" onclick="applyMemberTemplate('${memberId}', '[Informed Late Check-in]')">+ Late Check-in</button>
                             <button type="button" class="tpl-chip" onclick="applyMemberTemplate('${memberId}', '[WFH]')">+ WFH</button>
                             <button type="button" class="tpl-chip" onclick="applyMemberTemplate('${memberId}', '[Leave]')">+ Leave</button>
                             <button type="button" class="tpl-chip" onclick="applyMemberTemplate('${memberId}', '[Half-Day Leave]')">+ Half-Day</button>
@@ -1757,9 +1771,30 @@
                     <button type="button" class="move-tag ${currentZone === 'dnd-pending' ? 'is-here' : ''}" data-target="dnd-pending" onclick="quickMoveCard('${id}', 'dnd-pending')">Pending</button>
                     <button type="button" class="move-tag ${currentZone === 'dnd-pool' ? 'is-here' : ''}" data-target="dnd-pool" onclick="quickMoveCard('${id}', 'dnd-pool')">Pool</button>
                 </div>
+                <div class="template-pill-bar" style="margin-bottom: 0;">
+                    <button type="button" class="tpl-chip" style="font-size: 10.5px; padding: 3px 8px;" onclick="applyChipNoteTemplate('${id}', '[Informed Late Check-in]')">+ Late Check-in</button>
+                    <button type="button" class="tpl-chip" style="font-size: 10.5px; padding: 3px 8px;" onclick="applyChipNoteTemplate('${id}', '[Half-Day Leave]')">+ Half-Day</button>
+                </div>
                 <input type="text" class="chip-note-input" placeholder="Note or reason..." value="${escapeHtml(initialComment)}" oninput="updateWaPreview()" />
             `;
             return card;
+        }
+
+        function applyChipNoteTemplate(cardId, tagText) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            const input = card.querySelector('.chip-note-input');
+            if (!input) return;
+
+            const current = input.value.trim();
+            if (!current) {
+                input.value = `${tagText} `;
+            } else if (!current.includes(tagText)) {
+                input.value = `${tagText} ${current}`;
+            }
+            copyTemplateTag(tagText);
+            updateWaPreview();
+            input.focus();
         }
 
         function quickMoveCard(cardId, targetZoneId) {
